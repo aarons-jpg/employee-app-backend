@@ -50,7 +50,12 @@ def refresh_access_token(
 
 
 
-def login(db, email, password):
+async def login(db: AsyncSession, email: str, password: str):
+    employee = await repo.get_by_email(db, email)
+    if employee is None:
+        raise UnauthorizedException("Invalid email or password")
+    if not verify_password(password, employee.password_hash):
+        raise UnauthorizedException("Invalid email or password")
     token = create_access_token({
         "id":employee.id,
         "email":employee.email,
